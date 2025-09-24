@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YummyHub - Food Ordering</title>
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#fdf4ff;}
+header { background:#a78bfa; color:#fff; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; }
+header h1 { margin:0; font-size:1.5rem;}
+nav { display:flex; gap:10px; }
+nav button { background:#fff; color:#a78bfa; border:none; border-radius:20px; padding:8px 16px; cursor:pointer; font-weight:bold; transition:0.3s;}
+nav button:hover { background:#333; color:#fff; }
+.container { width:90%; max-width:800px; margin:40px auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.2);}
+h2 { text-align:center; color:#a78bfa; margin-bottom:20px;}
+input, button, textarea { width:100%; padding:10px; margin:5px 0 15px 0; border-radius:5px; border:1px solid #ccc; }
+button { background:#a78bfa; color:#fff; border:none; cursor:pointer; }
+button:hover { background:#9570d9; }
+.hidden { display:none; }
+.menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px; margin-top:20px; }
+.menu-box { background:#fdf4ff; border:1px solid #e9d5ff; border-radius:10px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,0.1); transition:transform 0.2s;}
+.menu-box:hover { transform:scale(1.03); }
+.menu-box img { width:100%; height:150px; object-fit:cover; }
+.menu-content { padding:10px; }
+.menu-content h4 { margin:0 0 10px 0; color:#a78bfa; }
+.menu-content .btn-group { display:flex; justify-content:space-between; }
+.menu-content button { margin-top:5px; width:48%; padding:8px; background:#a78bfa; color:#fff; border:none; border-radius:5px; cursor:pointer;}
+.menu-content button:hover { background:#9570d9; }
+table { width:100%; border-collapse:collapse; margin-top:10px;}
+th, td { padding:10px; border:1px solid #ccc; text-align:left;}
+th { background:#e9d5ff; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍲 YummyHub</h1>
+  <nav id="navbar">
+    <button onclick="showSection('register-section')">Don't have an account? Register</button>
+  </nav>
+</header>
+
+<!-- Register -->
+<div class="container hidden" id="register-section">
+    <h2>Register</h2>
+    <input type="text" id="reg-username" placeholder="Username">
+    <input type="password" id="reg-password" placeholder="Password">
+    <button onclick="registerUser()">Register</button>
+    <p style="text-align:center;">Already have an account? <button onclick="showSection('login-section')">Login</button></p>
+</div>
+
+<!-- Login -->
+<div class="container" id="login-section">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username">
+    <input type="password" id="login-password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+</div>
+
+<!-- Menu/Dashboard -->
+<div class="container hidden" id="dashboard-section">
+    <h2>Menu</h2>
+    <div style="display:flex; justify-content: space-between; margin-bottom:10px;">
+        <button onclick="showCart()">View Cart</button>
+        <button onclick="showOrders()">View Orders</button>
+    </div>
+    <div class="menu-grid" id="menu-list"></div>
+</div>
+
+<!-- Cart Section -->
+<div class="container hidden" id="cart-section">
+    <h2>Your Cart</h2>
+    <div id="cart-container"></div>
+    <button onclick="checkoutCart()">Checkout Cart</button>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<!-- Orders Section -->
+<div class="container hidden" id="orders-section">
+    <h2>Your Orders</h2>
+    <div id="orders-container"></div>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<script>
+let token = '';
+let currentUser = null;
+let cart = [];
+
+// --- Sections ---
+function showSection(id){document.querySelectorAll('.container').forEach(c=>c.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+
+// --- Register ---
+async function registerUser(){
+    const username = document.getElementById('reg-username').value;
+    const password = document.getElementById('reg-password').value;
+    if(!username||!password){alert('Enter username and password');return;}
+    try{
+        const res = await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const data = await res.json();
+        if(res.ok){ alert('Registration successful! Please login.'); showSection('login-section'); }
+        else alert(data.msg);
+    }catch(err){console.error(err);alert('Server error');}
+}
+
+// --- Login ---
+async function loginUser(){
+    const username = document.getElementById('login-username').value;
+    const password = document.getElementById('login-password').value;
+    if(!username||!password){alert('Enter username and password');return;}
+    try{
+        const res = await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const data = await res.json();
+        if(res.ok){ token=data.token; currentUser=data.user; showDashboard(); }
+        else alert(data.msg);
+    }catch(err){console.error(err);alert('Server error');}
+}
+
+// --- Dashboard/Menu ---
+function showDashboard(){ showSection('dashboard-section'); loadMenu(); }
+
+async function loadMenu() {
+    try {
+        const res = await fetch('/api/menu');
+        const data = await res.json();
+        const container = document.getElementById('menu-list');
+        container.innerHTML = '';
+        data.forEach(item => {
+            const box = document.createElement('div');
+            box.className = 'menu-box';
+            box.innerHTML = `<img src="${item.imageUrl}" alt="${item.name}">
+                <div class="menu-content">
+                    <h4>${item.name}</h4>
+                    <p>${item.description}</p>
+                    <div class="btn-group">
+                        <button onclick="addToCart('${item._id}', '${item.name}')">Add to Cart</button>
+                        <button onclick="orderNow('${item._id}', '${item.name}')">Order Now</button>
+                    </div>
+                </div>`;
+            container.appendChild(box);
+        });
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+// --- Cart ---
+function addToCart(itemId, name) {
+    const existingItem = cart.find(item => item.itemId === itemId);
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ itemId, name, quantity: 1 });
+    }
+    alert(`${name} added to cart!`);
+}
+
+function showCart() {
+    showSection('cart-section');
+    const container = document.getElementById('cart-container');
+    if (cart.length === 0) {
+        container.innerHTML = '<p>No items in cart</p>';
+        return;
+    }
+    let html = '<table><tr><th>Name</th><th>Quantity</th><th>Actions</th></tr>';
+    cart.forEach((item, index) => {
+        html += `<tr>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>
+                <button onclick="updateQuantity(${index}, 1)">+</button>
+                <button onclick="updateQuantity(${index}, -1)">-</button>
+                <button onclick="removeFromCart(${index})">Remove</button>
+            </td>
+        </tr>`;
+    });
+    html += '</table>';
+    container.innerHTML = html;
+}
+
+function updateQuantity(index, change) {
+    cart[index].quantity += change;
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+    showCart();
+}
+
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    showCart();
+}
+
+async function checkoutCart() {
+    if (cart.length === 0) {
+        alert('Cart is empty');
+        return;
+    }
+    try {
+        const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json', 
+                'Authorization': token  // ✅ no Bearer
+            },
+            body: JSON.stringify({ items: cart })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || 'Cart order placed');
+            cart = []; 
+            showOrders(); 
+        } else {
+            alert(data.error || data.msg || 'Checkout failed');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Checkout failed');
+    }
+}
+
+
+async function orderNow(itemId, name) {
+    try {
+        const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': token }, // ✅ no Bearer
+            body: JSON.stringify({ items: [{ itemId, name, quantity: 1 }] })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || `Order placed for ${name}`);
+        } else {
+            alert(data.error || data.msg || 'Order failed');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Order failed');
+    }
+}
+
+async function showOrders() {
+    showSection('orders-section');
+    try {
+        const res = await fetch('/api/orders', {
+            headers: { 'Authorization': token }  // you said your backend expects raw token
+        });
+        const data = await res.json();
+
+        console.log("Orders API response:", data); // 🔍 debug
+
+        // Normalize response
+        const orders = Array.isArray(data) ? data : data.orders || [];
+
+        const container = document.getElementById('orders-container');
+        if (orders.length === 0) {
+            container.innerHTML = '<p>No orders yet</p>';
+            return;
+        }
+
+        let html = '<table><tr><th>Items</th><th>Total</th></tr>';
+        orders.forEach(order => {
+            const items = order.items.map(i => `${i.name} x ${i.quantity}`).join(', ');
+            html += `<tr><td>${items}</td><td>$${order.total || 0}</td></tr>`;
+        });
+        html += '</table>';
+        container.innerHTML = html;
+    } catch (err) {
+        console.error(err);
+        alert('Cannot fetch orders');
+    }
+}
+
+showSection('login-section');
+</script>
+
+</body>
+</html>
