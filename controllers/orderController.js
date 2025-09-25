@@ -4,7 +4,7 @@ const MenuItem = require('../models/MenuItem');
 exports.createOrder = async (req, res) => {
     try {
         const { items } = req.body;
-        const userId = req.user.id || req.user.userId; // ✅ handles both cases
+        const userId = req.user.id || req.user.userId; 
 
         if (!items || items.length === 0) {
             return res.status(400).json({ error: 'Cart is empty' });
@@ -30,7 +30,7 @@ exports.createOrder = async (req, res) => {
 
 exports.getOrders = async (req, res) => {
     try {
-        const userId = req.user.id || req.user.userId; // ✅ consistent
+        const userId = req.user.id || req.user.userId; 
         const orders = await Order.find({ userId })
             .populate('items.itemId')
             .populate('userId', 'username');

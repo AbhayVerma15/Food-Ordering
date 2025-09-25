@@ -4,7 +4,7 @@ exports.getCart = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         let cart = await Cart.findOne({ userId }).populate('items.itemId');
-        if (!cart) cart = { userId, items: [] }; // return empty if no cart
+        if (!cart) cart = { userId, items: [] }; 
         res.json(cart);
     } catch (err) {
         console.error(err);

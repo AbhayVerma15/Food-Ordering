@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = 'supersecretkey'; // must match controller
+const JWT_SECRET = 'supersecretkey'; 
 
 const verifyToken = (req, res, next) => {
     const token = req.headers.authorization;

@@ -12,7 +12,7 @@ module.exports.register = async function(req, res){
         const existingUser = await User.findOne({ username });
         if(existingUser) return res.status(400).json({ msg: 'Username already exists' });
 
-        const user = new User({ username, password }); // plain text
+        const user = new User({ username, password }); 
         await user.save();
 
         const token = jwt.sign({ id: user._id }, JWT_SECRET);
@@ -28,11 +28,16 @@ module.exports.login = async function(req, res){
     const { username, password } = req.body;
 
     try {
-        const user = await User.findOne({ username, password }); // plain text check
+        const user = await User.findOne({ username, password });
         if(!user) return res.status(400).json({ msg: 'Invalid credentials' });
 
-        const token = jwt.sign({ id: user._id }, JWT_SECRET);
-        res.json({ token, user: { id: user._id, username: user.username } });
+        const token = jwt.sign({ 
+            id: user._id 
+        }, JWT_SECRET);
+        res.json({ token, user: {
+             id: user._id,
+             username: user.username 
+            } });
     } catch(err){
         console.error(err);
         res.status(500).json({ msg: 'Server error' });
