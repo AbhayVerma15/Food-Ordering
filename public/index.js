@@ -12,9 +12,16 @@ async function registerUser(){
     const password = document.getElementById('reg-password').value;
     if(!username||!password){alert('Enter username and password');return;}
     try{
-        const res = await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const res = await fetch('/api/auth/register',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({username,password})
+        });
         const data = await res.json();
-        if(res.ok){ alert('Registration successful! Please login.'); showSection('login-section'); }
+        if(res.ok){ 
+            alert('Registration successful! Please login.'); 
+            showSection('login-section'); 
+        }
         else alert(data.msg);
     }catch(err){console.error(err);alert('Server error');}
 }
@@ -24,9 +31,17 @@ async function loginUser(){
     const password = document.getElementById('login-password').value;
     if(!username||!password){alert('Enter username and password');return;}
     try{
-        const res = await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const res = await fetch('/api/auth/login',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({username,password})
+        });
         const data = await res.json();
-        if(res.ok){ token=data.token; currentUser=data.user; showDashboard(); }
+        if(res.ok){ 
+            token = data.token; 
+            currentUser = data.user; 
+            showDashboard(); 
+        }
         else alert(data.msg);
     }catch(err){console.error(err);alert('Server error');}
 }
@@ -46,6 +61,7 @@ async function loadMenu() {
                 <div class="menu-content">
                     <h4>${item.name}</h4>
                     <p>${item.description}</p>
+                    <p>${item.price}</p>
                     <div class="btn-group">
                         <button onclick="addToCart('${item._id}', '${item.name}')">Add to Cart</button>
                         <button onclick="orderNow('${item._id}', '${item.name}')">Order Now</button>
@@ -132,7 +148,6 @@ async function checkoutCart() {
     }
 }
 
-
 async function orderNow(itemId, name) {
     try {
         const res = await fetch('/api/orders', {
@@ -159,8 +174,6 @@ async function showOrders() {
             headers: { 'Authorization': token }  
         });
         const data = await res.json();
-
-        console.log("Orders response:", data); 
 
         const orders = Array.isArray(data) ? data : data.orders || [];
 
