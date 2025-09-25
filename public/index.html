@@ -11,9 +11,21 @@
 <header>
   <h1>🍲 YummyHub</h1>
   <nav id="navbar">
+    <button onclick="showSection('homepage-section')">Home</button>
     <button onclick="showSection('register-section')">Don't have an account? Register</button>
   </nav>
 </header>
+
+
+<div class="container homepage hidden" id="homepage-section">
+    <h1>🍔 Welcome to YummyHub</h1>
+    <p>Explore our mouth-watering menu now!</p>
+    <div id="error-messages"></div>
+    <div class="home-buttons" id="auth-links">
+      <button class="home-btn" onclick="showSection('login-section')">Login</button>
+      <button class="home-btn" onclick="showSection('register-section')">Register</button>
+    </div>
+</div>
 
 <div class="container hidden" id="register-section">
     <h2>Register</h2>

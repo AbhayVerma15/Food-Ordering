@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const menuController = require('../controllers/menuController');
+const { verifyToken } = require('../middleware/authMiddleware');
 
-router.get('/', menuController.getMenu);
+router.get('/',verifyToken, menuController.getMenu);
 
 module.exports = router;
