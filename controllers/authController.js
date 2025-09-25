@@ -3,14 +3,13 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = 'supersecretkey'; 
 
-// Register
 module.exports.register = async function(req, res){
     const { username, password } = req.body;
-    if(!username || !password) return res.status(400).json({ msg: 'Enter username and password' });
+    if(!username || !password) return res.json({ msg: 'Enter username and password' });
 
     try {
         const existingUser = await User.findOne({ username });
-        if(existingUser) return res.status(400).json({ msg: 'Username already exists' });
+        if(existingUser) return res.json({ msg: 'Username already exists' });
 
         const user = new User({ username, password }); 
         await user.save();
@@ -19,11 +18,10 @@ module.exports.register = async function(req, res){
         res.json({ token, user: { id: user._id, username: user.username } });
     } catch(err){
         console.error(err);
-        res.status(500).json({ msg: 'Server error' });
+        res.json({ msg: 'Server error' });
     }
 };
 
-// Login
 module.exports.login = async function(req, res){
     const { username, password } = req.body;
 
@@ -40,6 +38,6 @@ module.exports.login = async function(req, res){
             } });
     } catch(err){
         console.error(err);
-        res.status(500).json({ msg: 'Server error' });
+        res.json({ msg: 'Server error' });
     }
 };

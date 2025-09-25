@@ -5,6 +5,6 @@ module.exports.getMenu = async function(req, res){
         const menu = await MenuItem.find();
         res.json(menu);
     } catch(err){
-        res.status(500).json({ msg: 'Server error' });
+        res.json({ msg: 'Server error' });
     }
 };

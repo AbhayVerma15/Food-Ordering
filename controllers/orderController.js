@@ -1,19 +1,19 @@
 const Order = require('../models/Order');
 const MenuItem = require('../models/MenuItem');
 
-exports.createOrder = async (req, res) => {
+module.exports.createOrder = async (req, res) => {
     try {
         const { items } = req.body;
         const userId = req.user.id || req.user.userId; 
 
         if (!items || items.length === 0) {
-            return res.status(400).json({ error: 'Cart is empty' });
+            return res.json({ error: 'Cart is empty' });
         }
 
         const itemIds = items.map(item => item.itemId);
         const menuItems = await MenuItem.find({ _id: { $in: itemIds } });
         if (menuItems.length !== itemIds.length) {
-            return res.status(400).json({ error: 'Invalid items in cart' });
+            return res.json({ error: 'Invalid items in cart' });
         }
 
         const total = menuItems.reduce((sum, item) => sum + item.price, 0);
@@ -24,11 +24,11 @@ exports.createOrder = async (req, res) => {
         res.json({ message: 'Order placed successfully', order });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };
 
-exports.getOrders = async (req, res) => {
+module.exports.getOrders = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId; 
         const orders = await Order.find({ userId })
@@ -37,6 +37,6 @@ exports.getOrders = async (req, res) => {
         res.json(orders);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };

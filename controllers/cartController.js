@@ -1,6 +1,6 @@
 const Cart = require('../models/Cart');
 
-exports.getCart = async (req, res) => {
+module.exports.getCart = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         let cart = await Cart.findOne({ userId }).populate('items.itemId');
@@ -8,11 +8,11 @@ exports.getCart = async (req, res) => {
         res.json(cart);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };
 
-exports.addToCart = async (req, res) => {
+module.exports.addToCart = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         const { itemId, name, quantity } = req.body;
@@ -33,11 +33,11 @@ exports.addToCart = async (req, res) => {
         res.json(cart);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };
 
-exports.removeFromCart = async (req, res) => {
+module.exports.removeFromCart = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         const { itemId } = req.body;
@@ -52,17 +52,17 @@ exports.removeFromCart = async (req, res) => {
         res.json(cart);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };
 
-exports.clearCart = async (req, res) => {
+module.exports.clearCart = async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         await Cart.findOneAndDelete({ userId });
         res.json({ message: 'Cart cleared' });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        res.json({ error: 'Server error' });
     }
 };
