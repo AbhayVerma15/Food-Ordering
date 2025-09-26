@@ -27,7 +27,7 @@ module.exports.login = async function(req, res){
 
     try {
         const user = await User.findOne({ username, password });
-        if(!user) return res.status(400).json({ msg: 'Invalid credentials' });
+        if(!user) return res.json({ msg: 'Invalid credentials' });
 
         const token = jwt.sign({ 
             id: user._id 
