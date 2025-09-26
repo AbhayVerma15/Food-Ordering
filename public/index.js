@@ -202,4 +202,9 @@ async function showOrders() {
     }
 }
 
+function logoutUser() {
+    showSection('homepage-section'); 
+    alert('Logged out successfully!');
+}
+
 showSection('homepage-section');

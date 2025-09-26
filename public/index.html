@@ -13,7 +13,6 @@
   <nav id="navbar">
     <button onclick="showSection('homepage-section')">Home</button>
     <button onclick="showSection('register-section')">Don't have an account? Register</button>
-    <button onclick="showSection('homepage-section')">Logout</button>
   </nav>
 </header>
 
@@ -48,6 +47,7 @@
     <div style="display:flex; justify-content: space-between; margin-bottom:10px;">
         <button onclick="showCart()">View Cart</button>
         <button onclick="showOrders()">View Orders</button>
+        <button onclick="logoutUser()" style="background-color: darkred; color: white;">Logout</button>
     </div>
     <div class="menu-grid" id="menu-list"></div>
 </div>
