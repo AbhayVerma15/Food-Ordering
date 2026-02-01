@@ -1,0 +1,215 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YummyHub - Food Ordering</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🍲 YummyHub</h1>
+  <nav id="navbar">
+    <button onclick="showSection('homepage-section')">Home</button>
+    <button onclick="showSection('register-section')">Don't have an account? Register</button>
+  </nav>
+</header>
+
+
+<div class="container homepage hidden" id="homepage-section">
+    <h1>🍔 Welcome to YummyHub</h1>
+    <p>Explore our mouth-watering menu now!</p>
+    <div id="error-messages"></div>
+    <div class="home-buttons" id="auth-links">
+      <button class="home-btn" onclick="showSection('login-section')">Login</button>
+      <button class="home-btn" onclick="showSection('register-section')">Register</button>
+    </div>
+</div>
+
+<div class="container hidden" id="register-section">
+    <h2>Register</h2>
+    <input type="text" id="reg-username" placeholder="Username">
+    <input type="password" id="reg-password" placeholder="Password">
+    <button onclick="registerUser()">Register</button>
+    <p style="text-align:center;">Already have an account? <button onclick="showSection('login-section')">Login</button></p>
+</div>
+
+<div class="container" id="login-section">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username">
+    <input type="password" id="login-password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+</div>
+
+<div class="container hidden" id="dashboard-section">
+    <h2>Menu</h2>
+    <div style="display:flex; justify-content: space-between; margin-bottom:10px;">
+        <button onclick="showCart()">View Cart</button>
+        <button onclick="showOrders()">View Orders</button>
+        <button onclick="logoutUser()" style="background-color: darkred; color: white;">Logout</button>
+    </div>
+    <div class="menu-grid" id="menu-list"></div>
+</div>
+
+<div class="container hidden" id="cart-section">
+    <h2>Your Cart</h2>
+    <div id="cart-container"></div>
+    <button onclick="checkoutCart()">Checkout Cart</button>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<div class="container hidden" id="orders-section">
+    <h2>Your Orders</h2>
+    <div id="orders-container"></div>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<script src="index.js"></script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YummyHub - Food Ordering</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+</head>
+<body>
+
+<header>
+  <h1>🍲 YummyHub</h1>
+  <nav id="navbar">
+    <button onclick="showSection('homepage-section')">Home</button>
+    <button onclick="showSection('register-section')">Don't have an account? Register</button>
+  </nav>
+</header>
+
+<!-- HOME PAGE -->
+<div class="container homepage" id="homepage-section">
+    <h1>🍔 Welcome to YummyHub</h1>
+    <p>Explore our mouth-watering menu now!</p>
+
+    <div id="error-messages"></div>
+    <div class="home-buttons" id="auth-links">
+      <button class="home-btn" onclick="showSection('login-section')">Login</button>
+      <button class="home-btn" onclick="showSection('register-section')">Register</button>
+    </div>
+</div>
+
+<!-- REGISTER -->
+<div class="container hidden" id="register-section">
+    <h2>Register</h2>
+    <input type="text" id="reg-username" placeholder="Username">
+    <input type="password" id="reg-password" placeholder="Password">
+    <button onclick="registerUser()">Register</button>
+    <p style="text-align:center;">Already have an account? 
+        <button onclick="showSection('login-section')">Login</button>
+    </p>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="login-section">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username">
+    <input type="password" id="login-password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+</div>
+
+<!-- MENU -->
+<div class="container hidden" id="dashboard-section">
+    <h2>Menu</h2>
+
+    <div style="display:flex; justify-content: space-between; margin-bottom:10px;">
+        <button onclick="showCart()">View Cart</button>
+        <button onclick="showOrders()">View Orders</button>
+        <button onclick="logoutUser()" style="background-color: darkred; color: white;">Logout</button>
+    </div>
+
+    <div class="menu-grid" id="menu-list"></div>
+</div>
+
+<!-- CART -->
+<div class="container hidden" id="cart-section">
+    <h2>Your Cart</h2>
+    <div id="cart-container"></div>
+
+    <button onclick="goToLocationPage()">Checkout</button>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<!-- ORDERS -->
+<div class="container hidden" id="orders-section">
+    <h2>Your Orders</h2>
+    <div id="orders-container"></div>
+    <button onclick="showDashboard()">Back to Menu</button>
+</div>
+
+<!-- 📍 LOCATION PAGE (NEW) -->
+<div class="container hidden" id="location-section">
+    <h2>Select your Home Location</h2>
+    <div id="map" style="height: 350px; border-radius: 10px; margin-bottom: 15px;"></div>
+    <p>Selected Address:</p>
+    <p id="selected-address" style="font-weight: bold;"></p>
+
+    <button onclick="saveLocationAndGoToPayment()">Continue to Payment</button>
+    <button onclick="showCart()">Back</button>
+</div>
+
+<!-- 💳 PAYMENT PAGE (NEW) -->
+<div class="container hidden" id="payment-section">
+    <h2>Payment</h2>
+    <p id="payment-summary" style="font-weight:bold;"></p>
+
+    <button onclick="startPayment()">Pay Now</button>
+    <button onclick="showSection('location-section')">Back</button>
+</div>
+
+<!-- 🚚 TRACKING PAGE (NEW) -->
+<div class="container hidden" id="tracking-section">
+    <h2>Order Tracking</h2>
+    <p id="tracking-status">Waiting for updates...</p>
+</div>
+
+<script src="index.js"></script>
+
+</body>
+</html>
